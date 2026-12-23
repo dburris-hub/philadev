@@ -32,10 +32,11 @@ footer{border-top:1.5px solid var(--line);font-size:15px}footer .in{display:grid
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Overview */
-.hero{padding-bottom:36px}.hero h1{font-size:clamp(38px,6.6vw,88px);line-height:.98;max-width:16ch}.hero h1 span{font-variant-numeric:tabular-nums}
-.hero .in{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 56px;align-items:end}.lead{display:grid;gap:22px;font-size:17px}
-.stages{display:grid;gap:7px}.stages div{display:grid;grid-template-columns:11.5em minmax(0,1fr) 3.6em;gap:12px;align-items:center;font-size:15px;line-height:1.25}
-.stages i{display:block;height:15px;background:#fff}.stages .solid i{background:var(--gold)}.stages b{text-align:right;font-variant-numeric:tabular-nums}
+.hero h1{font-size:clamp(36px,4.9vw,94px);line-height:1.04;font-stretch:108%;font-weight:640;letter-spacing:-.022em;text-box:trim-start cap alphabetic}
+.hero .in{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(32px,5vw,72px)}.lead{display:grid;gap:26px;font-size:18px;align-content:space-between}.lead p{max-width:52ch;text-wrap:balance;text-box:trim-end cap alphabetic}
+/* The bars fill the same height as the title and its text */
+.stages{display:grid;gap:clamp(8px,1vw,14px);grid-auto-rows:minmax(30px,1fr)}.stages div{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3.9em;gap:14px;align-items:center;font-size:17px;line-height:1.2}
+.stages i{display:block;height:100%;background:#fff}.stages .solid i{background:var(--gold)}.stages b{text-align:right;font-size:20px;font-stretch:88%;font-variant-numeric:tabular-nums}
 .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .door{display:grid;grid-template-rows:300px auto;text-decoration:none;overflow:clip}.door .say{padding:22px clamp(16px,2.4vw,36px) 34px;display:grid;gap:6px;align-content:start}
 .door:hover h2,.door:focus-visible h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}.door:focus-visible{outline-offset:-6px;outline-color:#fff}
@@ -49,7 +50,7 @@ footer{border-top:1.5px solid var(--line);font-size:15px}footer .in{display:grid
 .count{background:var(--gold);color:#14202c;--accent:#1559a6}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px}.two>div{display:grid;gap:12px;align-content:start}.two ul{padding-left:20px;display:grid;gap:7px}
 @media(max-width:860px){.hero .in,.two,#finds{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.doors{grid-template-columns:minmax(0,1fr)}.door{grid-template-rows:210px auto}}
-@media(max-width:480px){.find{grid-template-columns:minmax(0,1fr)}.stages div{grid-template-columns:9.6em minmax(0,1fr) 3.4em;font-size:14px}}
+@media(max-width:480px){.find{grid-template-columns:minmax(0,1fr)}.stages div{grid-template-columns:7.2em minmax(0,1fr) 3.6em;gap:10px;font-size:15px}.stages b{font-size:17px}}
 
 /* Coins */
 .coin{position:absolute;left:0;top:0;border-radius:50%;padding:0;border:0;min-height:0;display:grid;place-items:center;font:400 14px/1 Marcellus,Georgia,serif;color:#3b1c0a;font-variant-numeric:lining-nums;will-change:transform}
