@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Philadelphia Housing Pipeline</title>
+<meta name="claude:search" content="Interactive site on Philadelphia housing projects of 50 or more units, 2024 to 2026, for investors. An overview leads to three views: a coin sorter that tests how certain the supply is, a split-flap arrivals board for dates and project lookup, and a 3D tabletop city model whose neighborhoods flip between stages. Housing market explorer, supply dashboard, development map.">
+<meta name="description" content="Every Philadelphia housing project of 50 or more units since January 2024, read three ways: how certain, when, and where.">
+<meta property="og:title" content="Philadelphia Housing Pipeline">
+<meta property="og:description" content="How certain is the supply, when does it arrive, and where is it going?">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%231559a6'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%23f7c91f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-view="overview">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="home" href="#overview">Philadelphia Housing Pipeline</a>
+  <nav aria-label="Views">
+    <a href="#mint" data-v="mint">The Mint</a>
+    <a href="#board" data-v="board">The Big Board</a>
+    <a href="#flip" data-v="flip">Flip City</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- Overview -->
+<section id="v-overview" class="view">
+  <div class="hero band"><div class="in">
+    <h1><span id="hPct">68%</span> of Philadelphia’s new housing is open or under construction</h1>
+    <div class="lead">
+      <p id="hText">The rest is still a permit or a proposal. This site covers every known project of 50 or more units since January 2024.</p>
+      <div id="stages" class="stages"></div>
+    </div>
+  </div></div>
+  <div class="doors">
+    <a class="door d-mint" href="#mint"><div class="art" id="artMint" aria-hidden="true"></div><div class="say"><h2>The Mint</h2><p>How much of this supply would you bank on? Switch on tests and watch the weak coins drop out.</p></div></a>
+    <a class="door d-board" href="#board"><div class="art" id="artBoard" aria-hidden="true"></div><div class="say"><h2>The Big Board</h2><p>What is arriving, and when? Ask a question and the old station board flips to the answer.</p></div></a>
+    <a class="door d-flip" href="#flip"><div class="art" id="artFlip" aria-hidden="true"></div><div class="say"><h2>Flip City</h2><p>Where is the growth going? Turn over a tabletop city, from what is built to what is only proposed.</p></div></a>
+  </div>
+  <div class="band finds"><div class="in">
+    <h2>What the data shows</h2>
+    <div id="finds"></div>
+  </div></div>
+  <div class="band count" id="counting"><div class="in two">
+    <div><h2>What it can’t tell you</h2>
+      <p>The list measures supply. It holds no rents, sale prices, vacancy rates, construction costs or returns, so it can’t say whether a project is a good investment.</p>
+      <p id="gaps"></p>
+      <p>This site presents public information. It is not investment advice.</p></div>
+    <div><h2>How projects were counted</h2>
+      <ul>
+        <li>Projects of 50 or more units that were proposed, permitted, under construction, partly open, or finished since January 2024.</li>
+        <li>A project that began opening earlier but finished after that date counts in full.</li>
+        <li>Conversions, senior housing and private student buildings are in. University-run dorms and renovations of existing housing are out.</li>
+        <li>A project on a neighborhood border counts in each neighborhood, but once citywide.</li>
+        <li>Flagged projects stay in the count, and totals are shown with and without them.</li>
+        <li>Stalled plans are left out, but you can see them on the Big Board and in Flip City.</li>
+      </ul></div>
+  </div></div>
+</section>
+
+<!-- The Mint -->
+<section id="v-mint" class="view" hidden>
+  <div class="band"><div class="in">
+    <div class="vhead"><h1>How much of this supply would you bank on?</h1>
+      <p>Each coin is one project, sized by its units. Switch on a test and every coin that fails drops into a drawer below.</p></div>
+    <div class="mint">
+      <aside>
+        <div class="verdict" aria-live="polite"><b id="mBig"></b><span id="mSub"></span><i class="meter"><i id="mBar"></i></i></div>
+        <div class="presets" id="mPre" role="group" aria-label="Quick choices"></div>
+        <fieldset id="tests"><legend>Tests a project must pass</legend></fieldset>
+        <label class="fld" for="mArea">Neighborhood<select id="mArea"></select></label>
+      </aside>
+      <div class="table">
+        <div class="metals" id="metals"></div>
+        <div id="cabinet"></div>
+        <p class="fine" id="mTotals"></p>
+      </div>
+    </div>
+  </div></div>
+  <div class="band steel"><div class="in">
+    <h2>Where the supply you kept is</h2>
+    <p>The full bar is every unit in the neighborhood. The copper part passed your tests.</p>
+    <div id="mAreas" class="rows"></div>
+    <p class="fine">Border projects count in each neighborhood, so these rows add up to more than the citywide total.</p>
+  </div></div>
+</section>
+
+<!-- The Big Board -->
+<section id="v-board" class="view" hidden>
+  <div class="band"><div class="in">
+    <div class="vhead"><h1>What is arriving, and when?</h1>
+      <p>Pick a question. Select any row for the full record.</p></div>
+    <div class="asks" id="asks" role="group" aria-label="Questions"></div>
+    <div class="frame">
+      <div class="top"><p id="bSay" aria-live="polite"></p><button id="snd" type="button" aria-pressed="false">Sound off</button></div>
+      <div id="flaps"></div>
+      <div class="foot"><button id="prev" type="button">Previous</button><span id="pos"></span><button id="next" type="button">Next</button></div>
+    </div>
+    <div class="filters">
+      <label class="fld" for="bFind">Search name, address or developer<input id="bFind" type="search" autocomplete="off"></label>
+      <label class="fld" for="bArea">Neighborhood<select id="bArea"></select></label>
+      <label class="fld" for="bSort">Order<select id="bSort"><option value="u">Largest first</option><option value="d">Date</option><option value="n">Name</option><option value="a">Neighborhood</option></select></label>
+    </div>
+  </div></div>
+  <div class="band ink"><div class="in">
+    <h2 id="yHead"></h2>
+    <p id="yText"></p>
+    <div id="years" class="years"></div>
+    <p class="fine" id="yNote"></p>
+  </div></div>
+</section>
+
+<!-- Flip City -->
+<section id="v-flip" class="view" hidden>
+  <div class="hall">
+    <div class="vhead in"><h1>Where is the growth going?</h1>
+      <p>In 1947 a city model at Gimbels turned its neighborhoods over to show Philadelphia’s future. Choose a stage to turn over this one.</p></div>
+    <div class="lever" id="lever" role="group" aria-label="Stage"></div>
+    <div class="model">
+      <div id="stage3"><canvas id="cv" aria-label="Tabletop model of Philadelphia. The lists beside and below it hold the same information."></canvas><div id="tags"></div><div id="tip" hidden></div><p id="wait">Setting up the model…</p>
+        <div class="cam"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">−</button><button id="zre" type="button">Whole city</button></div></div>
+      <aside id="card" aria-live="polite"></aside>
+    </div>
+    <p class="fine in">Height shows units. Blocks stand in the right neighborhood but are spread out to be readable, so they are not at exact addresses. Border projects stand in their main neighborhood. Neighborhood edges are approximate.</p>
+  </div>
+  <div class="band board2"><div class="in">
+    <h2>The next wave is outside Fishtown and Northern Liberties</h2>
+    <p id="fText"></p>
+    <div class="skey" id="skey"></div>
+    <div id="mix" class="rows"></div>
+    <p class="fine">Largest share still to start at the top. Border projects count in each neighborhood.</p>
+  </div></div>
+</section>
+</main>
+
+<footer class="band"><div class="in">
+  <p id="ftot"></p>
+  <p>Data as of <span id="fdate"></span>, compiled from news coverage, developer sites, listings and city permit files. <a href="#counting">How projects were counted</a></p>
+  <p>Neighborhood shapes: OpenDataPhilly.</p>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dName"><button id="dClose" type="button">Close</button><div id="dBody"></div></dialog>
+
+<script src="js/data.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/app.js"></script>
+<script src="js/overview.js"></script>
+<script src="js/mint.js"></script>
+<script src="js/board.js"></script>
+<script src="js/flip.js"></script>
+<script>PH.start();</script>
+</body>
+</html>
