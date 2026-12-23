@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Philadelphia Housing Pipeline</title>
-<meta name="claude:search" content="Interactive site on Philadelphia housing projects of 50 or more units, 2024 to 2026, for investors. An overview leads to three views: a coin sorter that tests how certain the supply is, a split-flap arrivals board for dates and project lookup, and a 3D tabletop city model whose neighborhoods flip between stages. Housing market explorer, supply dashboard, development map.">
+<meta name="claude:search" content="Interactive site on Philadelphia housing projects of 50 or more units, 2024 to 2026, for investors. An overview leads to three views: a coin sorter that tests how certain the supply is, a split-flap arrivals board for dates and project lookup, and a 3D tabletop city model whose neighborhoods flip between stages and can be colored by Census change in population, households and income. Housing market explorer, supply dashboard, development map.">
 <meta name="description" content="Every Philadelphia housing project of 50 or more units since January 2024, read three ways: how certain, when, and where.">
 <meta property="og:title" content="Philadelphia Housing Pipeline">
 <meta property="og:description" content="How certain is the supply, when does it arrive, and where is it going?">
@@ -116,6 +116,7 @@
     <div class="vhead in"><h1>Where is the growth going?</h1>
       <p>In 1947 a city model at Gimbels turned its neighborhoods over to show Philadelphia’s future. Choose a stage to turn over this one.</p></div>
     <div class="lever" id="lever" role="group" aria-label="Stage"></div>
+    <div class="ground"><span id="gLab">Color the ground by change in</span><div id="gset" role="group" aria-labelledby="gLab"></div><p id="gkey" aria-live="polite"></p></div>
     <div class="model">
       <div id="stage3"><canvas id="cv" aria-label="Tabletop model of Philadelphia. The lists beside and below it hold the same information."></canvas><div id="tags"></div><div id="tip" hidden></div><p id="wait">Setting up the model…</p>
         <div class="cam"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">−</button><button id="zre" type="button">Whole city</button></div></div>
@@ -130,18 +131,26 @@
     <div id="mix" class="rows"></div>
     <p class="fine">Largest share still to start at the top. Border projects count in each neighborhood.</p>
   </div></div>
+  <div class="band census"><div class="in">
+    <h2>New housing isn’t simply going where incomes rose</h2>
+    <p id="cText"></p>
+    <table id="cTab"><thead><tr><th scope="col">Neighborhood</th><th scope="col">Units per 1,000 households</th><th scope="col">Population</th><th scope="col">Households</th><th scope="col">Median income</th></tr></thead><tbody></tbody></table>
+    <p class="fine">Change from 2015–19 to 2020–24, with margins of error at 90% confidence. “Unclear” means the change is no larger than its margin, or, for income in Northern Liberties, that it depends on one waterfront tract. Income is in 2024 dollars. Units are the whole pipeline, and border projects count in each neighborhood.</p>
+    <p class="fine">Every project here finished in 2024 or later, or is still to come, so this shows where building is going, not what it caused. Census areas are built from whole tracts, so their edges differ from the model’s. Source: U.S. Census Bureau, American Community Survey.</p>
+  </div></div>
 </section>
 </main>
 
 <footer class="band"><div class="in">
   <p id="ftot"></p>
   <p>Data as of <span id="fdate"></span>, compiled from news coverage, developer sites, listings and city permit files. <a href="#counting">How projects were counted</a></p>
-  <p>Neighborhood shapes: OpenDataPhilly.</p>
+  <p>Neighborhood shapes: OpenDataPhilly. Population, households and income: U.S. Census Bureau.</p>
 </div></footer>
 
 <dialog id="dlg" aria-labelledby="dName"><button id="dClose" type="button">Close</button><div id="dBody"></div></dialog>
 
 <script src="js/data.js"></script>
+<script src="js/change.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/app.js"></script>
 <script src="js/overview.js"></script>

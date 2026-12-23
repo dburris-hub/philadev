@@ -117,6 +117,15 @@ fieldset{border:0;padding:0;margin:0;display:grid}legend{font-weight:600;padding
 @media(max-width:900px){.model{grid-template-columns:minmax(0,1fr)}.lever{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.lever{grid-template-columns:repeat(2,minmax(0,1fr))}#stage3{height:400px}}
 
+/* Flip City: Census change */
+.ground{max-width:1240px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#gset{display:flex;flex-wrap:wrap;gap:6px}#gset button{border-color:#79a0a3;padding:6px 14px;font:600 16px/1.2 Jost,sans-serif}#gset [aria-pressed=true]{background:#f6f2e8;color:#14292b;border-color:transparent}
+#gkey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}#gkey i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.chg{background:rgb(14 45 48/.7);padding:12px 14px;border-radius:3px}.chg h3{font:600 16px/1.25 Jost,sans-serif}.chg ul{list-style:none;padding:0;margin-top:6px}.chg li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:15px;line-height:1.35}.chg b{text-align:right;font-variant-numeric:tabular-nums}.chg small{font-size:14px;font-weight:400}.chg em{font-style:normal;color:#b9cfd0}
+.census{background:#c9dfe0;color:#14292b;--accent:#0f6a73}.census h2+p{margin-top:8px}
+#cTab{width:100%;border-collapse:collapse;margin-top:22px;font-variant-numeric:tabular-nums}#cTab th{text-align:left;font-weight:600}#cTab thead th{font-size:15px;line-height:1.25;vertical-align:bottom;padding:0 12px 8px 0}#cTab tbody :is(th,td){border-top:1px solid #8fb0b2;padding:8px 12px 8px 0;line-height:1.3}
+#cTab td small{margin-left:8px;font-size:14px;color:#3b5558}#cTab .un{color:#3b5558}#cTab .r{width:34%}#cTab .r i{display:inline-block;height:14px;background:#7a2f78;margin-right:8px;vertical-align:-1px}
+@media(max-width:760px){#cTab,#cTab :is(thead,tbody){display:block}#cTab tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 6px;border-top:1px solid #8fb0b2;padding:8px 0}#cTab thead tr{border:0;align-items:end}#cTab thead th{font-size:13px;padding:0}#cTab thead th:first-child{display:none}#cTab tbody :is(th,td){border:0;padding:0}#cTab tbody th{grid-column:1/-1}#cTab .r{width:auto}#cTab .r i{display:none}#cTab td small{display:block;margin:0;font-size:13px}}
+
 /* Record */
 dialog{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:88vh;background:#fff;color:#1a2126;border-radius:4px;--accent:#1559a6}dialog::backdrop{background:rgb(10 16 20/.72)}
 #dClose{position:sticky;float:right;top:12px;margin:12px 12px 0 8px;background:#fff}#dBody{padding:24px clamp(18px,4vw,34px) 32px;display:grid;gap:18px}

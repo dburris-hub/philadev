@@ -10,11 +10,29 @@ $('lever').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)};
 function card(){
   const l=inS(st),t=sum(l),el=$('card');el.classList.toggle('long',!!focus);
   if(focus){const a=l.filter(p=>p.area===focus).sort((x,y)=>y.u-x.u);
-    el.innerHTML=`<h2>${esc(focus)}</h2><p>${a.length?`${N(sum(a))} units ${S[st][3]}, in ${pl(a.length,'project')}.`:focus==='Upper North'?'The search covered this area, but nothing there clearly met the 50-unit cutoff.':`Nothing ${S[st][3]} here.`}</p><ol>${a.map(p=>`<li><button type="button" data-id="${p.id}"><span>${esc(p.short)}</span><b>${N(p.u)}</b></button></li>`).join('')}</ol><button type="button" id="back">Back to the whole city</button>`;
+    el.innerHTML=`<h2>${esc(focus)}</h2><p>${a.length?`${N(sum(a))} units ${S[st][3]}, in ${pl(a.length,'project')}.`:focus==='Upper North'?'The search covered this area, but nothing there clearly met the 50-unit cutoff.':`Nothing ${S[st][3]} here.`}</p>${facts(focus)}<ol>${a.map(p=>`<li><button type="button" data-id="${p.id}"><span>${esc(p.short)}</span><b>${N(p.u)}</b></button></li>`).join('')}</ol><button type="button" id="back">Back to the whole city</button>`;
     $('back').onclick=()=>aim('');return}
   const g=[...AREAS,'Upper North'].map(a=>[a,sum(l.filter(p=>p.area===a))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),r=pct(sum(l.filter(p=>RIVER.includes(p.area))),t);
   el.innerHTML=`<h2>${N(t)} units ${S[st][3]}</h2><p>${esc(g[0][0])} leads with ${pct(g[0][1],t)}%. Fishtown, Northern Liberties and South Kensington together hold ${r}%.${st==='gone'?' None of these units are in the totals.':''}</p><ol>${g.slice(0,6).map(x=>`<li><button type="button" data-a="${esc(x[0])}"><span>${esc(x[0])}</span><b>${N(x[1])}</b></button></li>`).join('')}</ol>`;
 }
+// Census change: a change is clear only when it is larger than its margin of error
+const MS={pop:['Population','population'],hh:['Households','households'],inc:['Median income','median income']},C=[...AREAS,'Upper North'].filter(a=>CHANGE[a]);
+const chg=(a,k)=>{const[x,y,m]=CHANGE[a][k],v=y/x-1;return{v,m,to:y,clear:Math.abs(v)>m&&CHANGE[a].unsure!==k}};
+const pc=v=>(v<0?'−':'+')+Math.round(Math.abs(v)*100)+'%';
+const facts=a=>CHANGE[a]?`<div class="chg"><h3>Change from 2015–19 to 2020–24</h3><ul>${Object.keys(MS).map(k=>{const c=chg(a,k);return`<li><span>${MS[k][0]}</span>${c.clear?`<b>${pc(c.v)}${k==='inc'?` <small>to $${N(c.to)}</small>`:''}</b>`:'<em>Unclear</em>'}</li>`}).join('')}</ul></div>`:'';
+let gr='';
+const top=k=>Math.max(...C.map(a=>chg(a,k)).filter(c=>c.clear).map(c=>Math.abs(c.v))),mixc=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const LO='#d9b3d3',HI='#7a2f78',FALL='#4d6fa8',FLAT='#b9b3a6',PLAIN='#cfa877';
+const tint=a=>{if(!gr||!CHANGE[a])return PLAIN;const c=chg(a,gr);return!c.clear?FLAT:c.v<0?FALL:mixc(LO,HI,Math.sqrt(c.v/top(gr)))};
+$('gset').innerHTML=[['','None'],...Object.entries(MS).map(([k,v])=>[k,v[0]])].map(([k,t])=>`<button type="button" data-g="${k}">${t}</button>`).join('');
+function ground(k){gr=k;document.querySelectorAll('#gset button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===k));
+  const l=k?C.map(a=>chg(a,k)):[],up=l.filter(c=>c.clear&&c.v>0).map(c=>c.v),kv=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
+  $('gkey').hidden=!k;$('gkey').innerHTML=k?kv(mixc(LO,HI,Math.sqrt(Math.min(...up)/top(k))),`Up ${Math.round(Math.min(...up)*100)}%`)+kv(HI,`Up ${Math.round(Math.max(...up)*100)}%`)+(l.some(c=>c.clear&&c.v<0)?kv(FALL,'Down'):'')+kv(FLAT,'Unclear'):'';M?.paint()}
+$('gset').onclick=e=>{const b=e.target.closest('button');if(b)ground(b.dataset.g)};
+{const all=C.filter(a=>Object.keys(MS).every(k=>{const c=chg(a,k);return c.clear&&c.v>0})),un=chg('Upper North','inc'),rows=C.map(a=>({a,r:1000*sum(D.filter(p=>inArea(p,a)))/CHANGE[a].hh[1]})).sort((x,y)=>y.r-x.r),mx=rows[0].r;
+$('cText').textContent=`Center City has the most new units, but its median income shows no clear change. Upper North has no projects of this size, and its income rose ${Math.round(un.v*100)}%. Population, households and income all clearly rose in only ${all.length} areas: ${all.slice(0,-1).join(', ')} and ${all.at(-1)}.`;
+const cell=(a,k)=>{const c=chg(a,k),m=`<small>${c.clear?'':pc(c.v)+' '}±${Math.round(c.m*100)}</small>`;return`<td class="${c.clear?'':'un'}">${c.clear?`<b>${pc(c.v)}</b>`:'Unclear'}${m}</td>`};
+$('cTab').tBodies[0].innerHTML=rows.map(x=>`<tr><th scope="row">${esc(x.a)}</th><td class="r"><i style="width:calc((100% - 48px)*${(x.r/mx).toFixed(3)})"></i><b>${N(x.r)}</b></td>${Object.keys(MS).map(k=>cell(x.a,k)).join('')}</tr>`).join('')}
 $('card').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.id)open(b.dataset.id);else if(b?.dataset.a)aim(b.dataset.a)};
 function go(k){st=k;document.querySelectorAll('#lever button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));card();M?.turn()}
 function aim(a){focus=a;card();M?.aim(a)}
@@ -40,11 +58,11 @@ function model(){
   const G={},hits=[];
   for(const k in GEO){
     const o=GEO[k],g=new T.Group(),[cx,cy]=o.c;g.position.set(cx,cy,0);sc.add(g);
-    const park=k==='Park',m=new T.MeshLambertMaterial({color:park?0x6d9468:0xcfa877});
+    const park=k==='Park',m=new T.MeshLambertMaterial({color:park?0x6d9468:tint(k)});
     for(const r of o.rings){const s=new T.Shape(r.map(([x,y])=>new T.Vector2(x-cx,y-cy))),e=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.09,bevelEnabled:false}),m);e.receiveShadow=true;e.userData.area=park?'':k;g.add(e);if(!park)hits.push(e)}
     let md=9;o.pos.forEach((a,i)=>o.pos.slice(0,i).forEach(b=>md=Math.min(md,Math.hypot(a[1]-b[1],a[2]-b[2]))));
     const w=Math.max(.062,Math.min(.17,md*.62)),B=o.pos.map(([id,x,y])=>{const p=ALL.find(q=>q.id===id),h=.04+p.u*.0023,b=new T.Mesh(new T.BoxGeometry(w,w,h),mat(colour(p)));b.position.set(x-cx,y-cy,.09+h/2);b.castShadow=b.receiveShadow=true;b.userData.id=id;b.visible=false;g.add(b);hits.push(b);return{b,p,h}});
-    G[k]={g,B,c:o.c,park,d:Math.hypot(cx+1.4,cy+1.9)};
+    G[k]={g,B,m,c:o.c,park,d:Math.hypot(cx+1.4,cy+1.9)};
   }
   const ctl=new T.OrbitControls(cam,cv);Object.assign(ctl,{enableZoom:false,enablePan:false,minPolarAngle:.25,maxPolarAngle:1.32,enableDamping:false});cv.style.touchAction='pan-y';
   const home=()=>({t:[-.5,-.45,0],d:box.clientWidth<600?20:16.6});
@@ -84,8 +102,9 @@ function model(){
     const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;t.style.left=Math.min(x+14,box.clientWidth-t.offsetWidth-4)+'px';t.style.top=(y>box.clientHeight-90?y-t.offsetHeight-10:y+16)+'px'});
   cv.addEventListener('pointerleave',()=>$('tip').hidden=true);
   const zoom=f=>fly(tg.t.toArray(),Math.max(2.4,Math.min(26,tg.d*f)));$('zin').onclick=()=>zoom(.72);$('zout').onclick=()=>zoom(1.38);$('zre').onclick=()=>aim('');
-  return{turn(now){if(now||still()){for(const k in G)show(k);kick();return}for(const k in G)G[k].sw=0;fl=performance.now();kick()},
+  return{paint(){for(const k in G)if(!G[k].park)G[k].m.color.set(tint(k));kick()},turn(now){if(now||still()){for(const k in G)show(k);kick();return}for(const k in G)G[k].sw=0;fl=performance.now();kick()},
     aim(a){if(!a){const o=home();return fly(o.t,o.d)}const r=GEO[a].rings[0],xs=GEO[a].pos.length?GEO[a].pos.map(p=>[p[1],p[2]]):r,mm=i=>[Math.min(...xs.map(p=>p[i])),Math.max(...xs.map(p=>p[i]))],x=mm(0),y=mm(1);fly([(x[0]+x[1])/2,(y[0]+y[1])/2,.15],Math.max(3,Math.hypot(x[1]-x[0],y[1]-y[0])*2.1+1.4))},G,cam};
 }
+ground('');
 V.flip={show(a){if(S[a])st=a;focus='';go(st);boot().then(()=>M?.aim(''))}};
 }
