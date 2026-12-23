@@ -1,6 +1,6 @@
 # 30,826 windows
 
-An interactive street of Philadelphia's new housing. Each building is a project of 50 or more homes, and each window is one home. It covers January 2024 through December 2026.
+An interactive view of Philadelphia's new housing. See the whole city on one screen, or walk one neighborhood at a time. Each building is a project of 50 or more homes, and each window is one home. It covers January 2024 through December 2026.
 
 ## Put it on GitHub Pages
 
@@ -24,6 +24,8 @@ The data is in `index.html`, inside `<script type="application/json" id="data">`
 | `w`, `d`, `t`, `b`, `a` | Completion, developer, type, bedrooms, affordable homes |
 | `c`, `q`, `p`, `src` | Confidence, what still needs checking, permit activity, sources |
 | `g` | Kinds used by the filter |
+
+Every project needs a neighborhood. If you add a new neighborhood, also place it in the `WIDE` and `SLIM` lists in the script, which set where neighborhoods sit in the whole-city view. Until then it appears in the bottom row.
 
 `null` means the detail was not found. The page shows "Not found" and never estimates.
 
