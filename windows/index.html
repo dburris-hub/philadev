@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Site version 2: whole city and neighborhood streets -->
+<!-- Site version 2.1: whole city and neighborhood streets -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>30,826 windows</title>
 <meta name="claude:search" content="Interactive data story on Philadelphia housing projects of 50 or more units, 2024 to 2026. Each project is a building and each window is one home. Visitors see the whole city on one screen or neighborhood by neighborhood, light up the years, search and filter, open project details, and compare projects on a balance scale. Illustrated housing explorer, diagram map.">
@@ -45,6 +45,7 @@ h1{font-size:clamp(34px,5vw,68px)}.top p{font-size:17px;flex:1 1 340px;max-width
 .lay{max-width:1480px;margin:auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:0 36px;align-items:start}
 aside{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:12px 4px;scrollbar-width:thin;scrollbar-color:#8b7bb8 transparent}
 .sw,.yr{display:grid;gap:6px}.sw{grid-template-columns:repeat(2,minmax(0,1fr))}.yr{grid-template-columns:repeat(4,minmax(0,1fr))}
+#yrn{font-size:13px;line-height:1.4;margin-top:8px}.yr button:disabled{opacity:.4;cursor:not-allowed}
 .sw button,.yr button{padding:6px 4px;line-height:1.2;font-size:15px}
 .sw [aria-pressed=true]{background:var(--ink);color:var(--plum);border-color:var(--ink)}.yr [aria-pressed=true]{background:var(--lit);color:var(--plum);border-color:var(--lit)}
 .count{margin:16px 0 8px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;line-height:1.3}.count b{font:400 40px/1.1 var(--sign);color:var(--lit)}
@@ -84,7 +85,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <section class="ex" id="explore" aria-label="Explore the city"><div class="lay">
   <aside>
     <div class="sw" id="sw"><button data-v="city">Whole city</button><button data-v="streets">Neighborhood streets</button></div>
-    <div class="stick"><div class="count"><b id="cnt">0</b><span id="cntl"></span></div><div class="yr" id="yrs"></div></div>
+    <div class="stick"><div class="count"><b id="cnt">0</b><span id="cntl"></span></div><div class="yr" id="yrs"></div><p id="yrn" hidden>The years only apply to finished homes. For other projects, the data has today's status but not their past progress.</p></div>
     <details id="fil"><summary>Search and filter</summary>
       <div class="key" id="key" role="group" aria-label="Filter by status"></div>
       <div class="pick">
@@ -175,7 +176,7 @@ button.bar:hover{background:rgb(255 255 255/.1)}button.bar:focus-visible{outline
     <div><h3>How the years work</h3><p id="m2"></p></div>
     <div><h3>What the drawings mean</h3><p>Window counts are exact and statuses come from the data. Shapes, heights, colors, cranes and house fronts are illustration. For partly open projects, all windows glow dimly because the number of occupied homes isn't recorded.</p></div>
     <div><h3>Missing details</h3><p id="m3"></p></div>
-    <div><h3>Sources</h3><p>Compiled from the city's <a href="https://opendataphilly.org/datasets/licenses-and-inspections-building-and-zoning-permits/">building and zoning permits</a>, news coverage, developers and public filings. Each project links to its own sources. Data as of December 22, 2026. Site version 2.</p></div>
+    <div><h3>Sources</h3><p>Compiled from the city's <a href="https://opendataphilly.org/datasets/licenses-and-inspections-building-and-zoning-permits/">building and zoning permits</a>, news coverage, developers and public filings. Each project links to its own sources. Data as of December 22, 2026. Site version 2.1.</p></div>
   </div>
 </div></section>
 
@@ -442,6 +443,9 @@ const S={v:'city',q:'',st:new Set(),h:'',g:'',d:'',nf:false,ar:'h',y:2026,so:'u'
 const stage=$('stage'),cv=$('cv'),CW=7,CH=9,UP=36; // UP: room above each roof for flags, tanks and cranes
 let view=[],vset=new Set(),items=[],labels=[],geo=null,W=0,HT=0,sel=-1,raf=0,last=0,shown=0;
 const pass=(p,skip)=>(!S.q||[p.n,p.d,p.t,p.h,p.h2].join(' ').toLowerCase().includes(S.q))&&(skip||!S.st.size||S.st.has(p.s))&&(!S.h||inH(p,S.h))&&(!S.g||(S.g==='new'?!p.conv:p.g.includes(S.g)))&&(!S.d||(p.d||'').includes(S.d))&&(!S.nf||!p.f);
+// True when the status filter leaves out finished projects. The years say nothing about those, so today's homes are counted instead.
+const NOWT={'Partly open':'homes in partly open projects','Under construction':'homes under construction','Permitted or financed':'homes permitted or financed','Proposed':'homes proposed'};
+const today=()=>S.st.size>0&&!S.st.has(ST[0]);
 const done=p=>p.s===ST[0]&&(p.y||2026)<=S.y,desc=a=>[...a].sort((x,y)=>y.u-x.u||x.i-y.i);
 // Fills rows left to right, largest first, so a whole group stays inside the given width.
 function pack(a,w,k){const rows=[],gap=Math.max(3,(k<.5?8:11)*k);let c=null;for(const p of a){const z=size(p,CW,CH),pw=z.w*k,ph=(z.h+UP)*k;if(!c||c.w+gap+pw>w){c={a:[],w:-gap,h:0};rows.push(c)}c.a.push([p,pw]);c.w+=gap+pw;c.h=Math.max(c.h,ph)}return{rows,gap,h:rows.reduce((t,r)=>t+r.h,0)+(rows.length-1)*2}}
@@ -492,7 +496,7 @@ function ground(){const g=fit($('bg'),W,HT),L=geo;
 // Neighborhood names with a bar showing the share finished in the chosen year. Border projects count in both.
 function marks(){const cityv=S.v==='city',zoom=cityv||S.ar==='h'&&!S.h;
   $('lbs').innerHTML=labels.map((l,i)=>`<${zoom?'button':'div'} class="lb${l.st?' st':l.line?' ln':''}" data-l="${i}" style="left:${l.x}px;top:${l.y}px;width:${l.w}px"><strong>${esc(l.h)}</strong><span></span><u><i></i></u></${zoom?'button':'div'}>`).join('');count()}
-function count(){document.querySelectorAll('.lb').forEach(e=>{const l=labels[e.dataset.l],a=l.a||view.filter(p=>inH(p,l.h)),f=sum(a.filter(done)),t=sum(a);e.querySelector('span').textContent=l.st?`${pl(a.length,'project')}, ${N(t)} homes, ${N(f)} finished`:!a.length?'No matches':`${N(f)} of ${N(t)}${l.w>(l.line?l.h.length*8.3+155:150)?' finished':''}`;e.querySelector('i').style.width=(t?100*f/t:0)+'%'})}
+function count(){document.querySelectorAll('.lb').forEach(e=>{const l=labels[e.dataset.l],a=l.a||view.filter(p=>inH(p,l.h)),nt=today(),f=sum(a.filter(done)),t=sum(a);e.querySelector('span').textContent=l.st?`${pl(a.length,'project')}, ${N(t)} homes${nt?'':`, ${N(f)} finished`}`:!a.length?'No matches':nt?N(t)+' homes':`${N(f)} of ${N(t)}${l.w>(l.line?l.h.length*8.3+155:150)?' finished':''}`;e.querySelector('u').style.visibility=nt?'hidden':'';e.querySelector('i').style.width=(t?100*f/t:0)+'%'})}
 function one(g,t){const k=geo.k;g.save();g.translate(t.x,t.y);g.scale(k,k);if(S.v==='city'&&!vset.has(t.p))g.globalAlpha=.16;build(g,t.p,0,0,CW,CH,t.p.l,S.y===2026?'now':'dark',k);g.restore()}
 let ctx=null;
 function paint(all){if(all){ctx=fit(cv,W,HT);items.forEach(t=>one(ctx,t))}else for(const t of items)if(t.p.mv){ctx.clearRect(t.x-1,t.y-t.h-UP*geo.k,t.w+2,t.h+UP*geo.k);one(ctx,t)}}
@@ -500,10 +504,11 @@ function frame(now){
   raf=0;const dt=Math.min(50,now-last||16);last=now;let busy=false;
   for(const p of D){const to=done(p)?1:0;p.mv=p.l!==to;if(p.mv){p.l=still?to:to>p.l?Math.min(1,p.l+dt/1100):Math.max(0,p.l-dt/350);busy=true}}
   if(busy)paint(false);
-  const aim=sum(view.filter(done));if(shown!==aim){shown=still||Math.abs(aim-shown)<12?aim:shown+(aim-shown)*Math.min(1,dt/220);if(shown!==aim)busy=true}
+  const aim=sum(today()?view:view.filter(done));if(shown!==aim){shown=still||Math.abs(aim-shown)<12?aim:shown+(aim-shown)*Math.min(1,dt/140);if(shown!==aim)busy=true}
   $('cnt').textContent=N(Math.round(shown));if(busy)kick()}
 function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 function apply(){
+  if(today()){clearTimeout(timer);S.y=2026}
   view=D.filter(p=>pass(p));vset=new Set(view);
   const fl=view.filter(p=>p.f),bl=D.filter(p=>pass(p,1));
   $('sum').innerHTML=`<b>${pl(view.length,'project')}, ${N(sum(view))} homes</b>`+(fl.length?`. Without the ${pl(fl.length,'flagged project')}: ${pl(view.length-fl.length,'project')}, ${N(sum(view)-sum(fl))} homes.`:!view.length?'':S.nf?`. The ${FL.length} flagged projects are left out.`:'. None are flagged as uncertain.');
@@ -516,7 +521,9 @@ function apply(){
 let mode='';
 function year(quiet){
   $('yrs').querySelectorAll('[data-y]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.y===S.y));
-  $('cntl').textContent=S.y===2026?'homes finished by December 2026':S.y<2024?'homes, starting in January 2024':'homes finished by the end of '+S.y;
+  const nt=today(),of='of '+N(sum(view))+' homes finished ';
+  $('cntl').textContent=nt?(S.st.size===1?NOWT[[...S.st][0]]:'homes in the chosen statuses')+', as of December 2026':S.y===2026?of+'by December 2026':S.y<2024?'homes, starting in January 2024':of+'by the end of '+S.y;
+  $('yrs').querySelectorAll('button').forEach(b=>{b.disabled=nt;if(nt)b.setAttribute('aria-pressed',false)});$('yrn').hidden=!nt;
   const m=S.y===2026?'now':'dark';if(m!==mode&&!quiet&&ctx)paint(true);mode=m;count();kick()}
 function dir(){
   const v=[...view].sort({u:(a,b)=>b.u-a.u,l:(a,b)=>a.u-b.u,n:(a,b)=>a.n.localeCompare(b.n,'en',{numeric:true}),h:(a,b)=>a.h.localeCompare(b.h)||b.u-a.u}[S.so]),n=S.all?v.length:24;
