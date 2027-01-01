@@ -2,8 +2,32 @@
 const {D,GONE,$,N,esc,sum,pct,pl,ST,RIVER,TESTS,V}=PH,U=sum(D),of=s=>D.filter(p=>p.s===s);
 const real=D.filter(p=>ST.indexOf(p.s)<3),way=D.filter(p=>ST.indexOf(p.s)>1),nod=way.filter(p=>!p.exp),perm=of(ST[3]),nobp=perm.filter(p=>!p.bp),prop=of(ST[4]),pf=prop.filter(p=>p.flag);
 $('hPct').textContent=pct(sum(real),U)+'%';
-$('hText').textContent=`That is ${N(sum(real))} of ${N(U)} units. The rest is still a permit or a proposal. This site covers ${pl(D.length,'project')} of 50 or more units since January 2024.`;
+$('hText').textContent=`That is ${N(sum(real))} of ${N(U)} units. The rest is still a permit or a proposal. The list covers ${pl(D.length,'project')} of 50 or more units since January 2024.`;
 $('stages').innerHTML=ST.map((s,i)=>`<div class="${i<3?'solid':''}"><span>${s}</span><i style="width:${100*sum(of(s))/sum(of(ST[0]))}%"></i><b>${N(sum(of(s)))}</b></div>`).join('');
+// The card stack: the boom first, then two findings worked out from the list
+{const B=BOOM,top=Math.max(...B.done.map(d=>d[1])),y=Object.fromEntries(B.done),bar=(t,v,c)=>`<div class="${c}"><b>${N(v)}</b><i style="height:calc((100% - 58px)*${(v/top).toFixed(4)})"></i><span>${t}</span></div>`;
+$('aText').textContent=`It finished ${N(y[2026])} by December 22, down from ${N(y[2025])} the year before. Far fewer are lined up behind them: permits fell from ${N(B.permits[2021])} homes in 2021 to ${N(B.permits[2025])} in 2025.`;
+$('boom').innerHTML=B.done.map(d=>bar(d[0],d[1],d[0]===2026?'now':'')).join('')+B.est.map(d=>bar(d[0],d[1],'est')).join('');
+$('aNote').textContent=`New homes finished each year, in new buildings of every size. Conversions are not included, and the rest of this site covers projects of 50 or more units. 2026 is to December 22. Dashed bars are estimates: ${B.est.map(d=>`${N(d[2])} to ${N(d[3])} in ${d[0]}`).join(', ')}.`;
+const hh=a=>CHANGE[a].hh[1],rate=a=>100*sum(D.filter(p=>PH.inArea(p,a)))/hh(a),R=PH.AREAS.map(a=>[a,rate(a)]).sort((p,q)=>q[1]-p[1]),city=100*U/CHANGE.Citywide.hh[1],r=Math.round;
+$('bHead').textContent=`${R[0][0]} has ${r(R[0][1])} new homes built or planned for every 100 households`;
+$('bText').textContent=`${R[1][0]} is close behind with ${r(R[1][1])}. Across the whole city, the figure is ${r(city)}.`;
+$('dense').innerHTML=[...R.slice(0,5),['Citywide',city]].map((x,i)=>`<div class="${i<2?'hot':''}"><span>${esc(x[0])}</span><i style="width:${(100*x[1]/R[0][1]).toFixed(1)}%"></i><b>${r(x[1])}</b></div>`).join('');
+const cc=D.filter(p=>p.area==='Center City'),cv=sum(cc.filter(p=>p.conv)),t=sum(cc),q=pct(cv,t);
+$('cHead').textContent=`${q}% of Center City’s new and planned homes are conversions`;
+$('cSay').textContent=`The list includes offices, a hospital and floors of a department store. Across the whole city, conversions are ${pct(sum(D.filter(p=>p.conv)),U)}% of new units.`;
+$('reuse').innerHTML=`<div style="flex:${cv}"><b>${N(cv)}</b>in conversions</div><div style="flex:${t-cv}"><b>${N(t-cv)}</b>in new construction</div>`;
+// Turning: the front card tips away and goes to the back of the stack
+const K=[...$('deck').children],n=K.length;let at=0,busy=0;
+const lay=()=>{K.forEach((c,i)=>{const d=(i-at+n)%n;c.style.setProperty('--d',d);c.style.zIndex=n-d;c.querySelector('.face').inert=d>0;c.querySelector('.tab').tabIndex=d?0:-1;c.classList.toggle('front',!d)});$('dPos').textContent=`Card ${at+1} of ${n}`;$('dPrev').disabled=!at;$('dNext').textContent=at===n-1?'Back to the first':'Next card'};
+const to=async i=>{if(busy||i===at)return;const a=K[at],calm=PH.still(),fwd=i>at||i===0;busy=1;
+  if(!calm&&fwd)await a.animate([{transform:'none',opacity:1},{transform:'translateY(36px) rotateX(-58deg)',opacity:0}],{duration:300,easing:'ease-in'}).finished;
+  at=i;lay();if(!calm&&!fwd)await K[at].animate([{transform:'translateY(36px) rotateX(-58deg)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'ease-out'}).finished;busy=0};
+$('dNext').onclick=()=>to((at+1)%n);$('dPrev').onclick=()=>to(Math.max(0,at-1));
+K.forEach((c,i)=>c.querySelector('.tab').onclick=()=>to(i));
+let sx=null;$('deck').addEventListener('touchstart',e=>{sx=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+$('deck').addEventListener('touchend',e=>{if(!sx)return;const x=e.changedTouches[0].clientX-sx[0],v=e.changedTouches[0].clientY-sx[1];sx=null;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(v))to(x<0?(at+1)%n:Math.max(0,at-1))});
+lay()}
 // Door pictures, all drawn from real projects
 const big=[...D].sort((a,b)=>b.u-a.u),pick=[2,1,4,0,3,6,9,10,5,15,25,40].map(i=>big[i]);
 const at=[[4,8,1.5],[33,-9,1.3],[62,16,1.45],[12,52,1.35],[43,44,1.6],[78,58,1.3],[90,2,1.2],[-7,70,1.2],[66,78,1.1],[30,84,1],[88,36,.9],[26,36,.8]];
